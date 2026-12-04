@@ -274,6 +274,16 @@ const rows: Row[] = [
     ctx: { url: 'https://www.reddit.com/login/', referrer: null },
     expect: 'allow',
   },
+  {
+    name: 'ads manager is allowed with no referrer',
+    ctx: { url: 'https://ads.reddit.com/', referrer: null },
+    expect: 'allow',
+  },
+  {
+    name: 'ads manager does not count as an external referrer',
+    ctx: { url: 'https://www.reddit.com/r/rust/comments/abc/t/', referrer: 'https://ads.reddit.com/' },
+    expect: 'internal-referrer',
+  },
 ];
 
 describe('decide', () => {

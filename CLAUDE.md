@@ -34,7 +34,10 @@ wrong in daily use:
 - **Threads grant by thread id, not by exact URL.** Otherwise `?context=3` links and in-thread comment
   permalinks would re-block you inside a thread you were legitimately let into. Other threads stay blocked.
 - **`/login` and `/oauth2` are always allowed** (`kind: 'account'` in `lib/urls.ts`). Being unable to log
-  in breaks the browser rather than breaking browsing, which is not what rule 4 is for.
+  in breaks the browser rather than breaking browsing, which is not what rule 4 is for. The same kind
+  covers whole hosts that are tools rather than feeds: `ads.reddit.com` (the ads manager) and
+  `accounts.reddit.com` (its sign-up/login flow), matched by exact host in `ACCOUNT_HOSTS`. They are not
+  external referrers, so a link from the ads manager into a thread is still blocked.
 - **The inbox is always allowed and grants one hop to a thread** (`kind: 'inbox'`: `/notifications`, and
   old reddit's `/message/{inbox,unread,comments,selfreply,mentions}`). The point is replying to people
   who answered you in a thread you were legitimately let into. A tab on the inbox holds the special

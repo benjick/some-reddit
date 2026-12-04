@@ -14,7 +14,10 @@ export type UrlKind =
   | 'shortlink'
   /** Direct media on i/v/preview.redd.it. Never a browsing surface — always allowed. */
   | 'media'
-  /** Login and OAuth. Always allowed; blocking it would break the browser, not browsing. */
+  /**
+   * Login, OAuth, and non-browsing Reddit tools on their own hosts (the ads
+   * manager). Always allowed; blocking them breaks work, not browsing.
+   */
   | 'account'
   /**
    * Your own notifications / inbox. Always allowed, and grants exactly one hop
@@ -57,6 +60,13 @@ export const INBOX_KEY = 'inbox';
 
 /** Old-reddit inbox views that list replies to you. */
 const INBOX_MESSAGE_VIEWS = new Set(['inbox', 'unread', 'comments', 'selfreply', 'mentions']);
+
+/**
+ * Reddit hosts that are tools, not feeds: the ads manager and the account
+ * service its sign-up/login flow goes through. Matched exactly, so nothing on
+ * www./old./new. is loosened.
+ */
+const ACCOUNT_HOSTS = new Set(['ads.reddit.com', 'accounts.reddit.com']);
 
 const SORTS = new Set(['hot', 'new', 'top', 'rising', 'best', 'controversial', 'gilded']);
 
@@ -113,6 +123,10 @@ export function classify(rawUrl: string): Classification {
     return segments.length === 1
       ? { kind: 'shortlink', key: `shortlink:${segments[0]}`, host, path }
       : { kind: 'other', key: `path:${path}`, host, path };
+  }
+
+  if (ACCOUNT_HOSTS.has(host)) {
+    return { kind: 'account', key: null, host, path };
   }
 
   const [first, second, third, fourth] = segments;
